@@ -1,0 +1,85 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+
+enum Grade {
+  A
+  B
+  C
+  D
+  F
+}
+
+
+model User {
+  id       Int       @id @default(autoincrement())
+  email    String    @unique
+  password String
+
+  students Student[]
+  classes  Class[]
+  studentGrades studentGrade[]
+}
+
+model Student {
+  id         Int       @id @default(autoincrement())
+  name       String
+  idNumber   String
+  userId     Int
+  user       User      @relation(fields: [userId], references: [id])
+  StudentClass StudentClass[]
+  studentGrade studentGrade[]
+  @@index([userId])
+  @@index([idNumber])
+  @@unique([userId, idNumber]) 
+  @@map("students")
+}
+
+model Class {
+  id       Int       @id @default(autoincrement())
+  name     String
+  userId   Int
+  user     User      @relation(fields: [userId], references: [id])
+  StudentClass StudentClass[]
+  studentGrade studentGrade[]
+  @@index([userId])
+  @@unique([userId, name])
+  @@map("classes")
+}
+
+model StudentClass {
+  id       Int       @id @default(autoincrement())
+  studentId Int
+  classId   Int
+  student   Student   @relation(fields: [studentId], references: [id])
+  class     Class     @relation(fields: [classId], references: [id])
+
+  @@index([studentId])
+  @@index([classId])
+  @@unique([studentId, classId])
+  @@map("student_classes")
+}
+
+model studentGrade {
+  id       Int       @id @default(autoincrement())
+  studentId Int
+  grade     Grade
+  userId    Int
+  classId   Int
+  user      User      @relation(fields: [userId], references: [id])
+  class     Class     @relation(fields: [classId], references: [id])
+  student   Student   @relation(fields: [studentId], references: [id])
+  
+  @@index([studentId])
+  @@index([userId])
+  @@index([classId])
+  @@index([grade])
+  @@unique([studentId, classId, grade])
+  @@map("student_grades")
+}
